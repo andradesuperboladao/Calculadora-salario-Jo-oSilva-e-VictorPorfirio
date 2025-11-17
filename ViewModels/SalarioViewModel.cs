@@ -1,5 +1,4 @@
-﻿// SalarioViewModel.cs (versão recomendada)
-using System;
+﻿using System;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -10,22 +9,44 @@ namespace AppTeste.ViewModels
     public class SalarioViewModel : ObservableObject
     {
         private readonly Salario _salario = new Salario();
-        private decimal _salarioCalculado;
 
-        public IRelayCommand CalcularSalarioCommand { get; }
+        private decimal _salarioBruto;
+        private decimal _descontoINSS;
+        private decimal _descontoIR;
+        private decimal _salarioLiquido;
 
         public SalarioViewModel()
         {
             CalcularSalarioCommand = new RelayCommand(
-                execute: () => CalcularSalario(),
-                canExecute: () => PodeCalcular()
+                execute: CalcularSalario,
+                canExecute: PodeCalcular
             );
-            // inicializações opcionais
+
+            HorasSemanaString = string.Empty;
             ValorHoraString = string.Empty;
-            HorasTrabalhadasString = string.Empty;
         }
 
-        // Propriedades string usadas pelo Entry (TwoWay)
+        public IRelayCommand CalcularSalarioCommand { get; }
+
+        private string _horasSemanaString;
+        public string HorasSemanaString
+        {
+            get => _horasSemanaString;
+            set
+            {
+                if (SetProperty(ref _horasSemanaString, value))
+                {
+                    if (TryParseDecimal(value, out var parsed))
+                        _salario.HorasSemana = parsed;
+                    else
+                        _salario.HorasSemana = 0m;
+
+                    CalcularSalarioCommand.NotifyCanExecuteChanged();
+                    AtualizarResultados();
+                }
+            }
+        }
+
         private string _valorHoraString;
         public string ValorHoraString
         {
@@ -34,73 +55,74 @@ namespace AppTeste.ViewModels
             {
                 if (SetProperty(ref _valorHoraString, value))
                 {
-                    // tenta atualizar o model (sem lançar)
                     if (TryParseDecimal(value, out var parsed))
-                    {
                         _salario.ValorHora = parsed;
-                    }
                     else
-                    {
                         _salario.ValorHora = 0m;
-                    }
+
                     CalcularSalarioCommand.NotifyCanExecuteChanged();
-                    OnPropertyChanged(nameof(SalarioCalculado));
+                    AtualizarResultados();
                 }
             }
         }
 
-        private string _horasTrabalhadasString;
-        public string HorasTrabalhadasString
+        public decimal SalarioBruto
         {
-            get => _horasTrabalhadasString;
-            set
-            {
-                if (SetProperty(ref _horasTrabalhadasString, value))
-                {
-                    if (TryParseDecimal(value, out var parsed))
-                    {
-                        _salario.HorasTrabalhadas = parsed;
-                    }
-                    else
-                    {
-                        _salario.HorasTrabalhadas = 0m;
-                    }
-                    CalcularSalarioCommand.NotifyCanExecuteChanged();
-                    OnPropertyChanged(nameof(SalarioCalculado));
-                }
-            }
+            get => _salarioBruto;
+            private set => SetProperty(ref _salarioBruto, value);
         }
 
-        public decimal SalarioCalculado
+        public decimal DescontoINSS
         {
-            get => _salarioCalculado;
-            private set => SetProperty(ref _salarioCalculado, value);
+            get => _descontoINSS;
+            private set => SetProperty(ref _descontoINSS, value);
+        }
+
+        public decimal DescontoIR
+        {
+            get => _descontoIR;
+            private set => SetProperty(ref _descontoIR, value);
+        }
+
+        public decimal SalarioLiquido
+        {
+            get => _salarioLiquido;
+            private set => SetProperty(ref _salarioLiquido, value);
         }
 
         private void CalcularSalario()
         {
-            SalarioCalculado = _salario.CalcularSalario();
+            SalarioBruto = _salario.SalarioBruto;
+            DescontoINSS = _salario.DescontoINSS;
+            DescontoIR = _salario.DescontoIR;
+            SalarioLiquido = _salario.SalarioLiquido;
+        }
+
+        private void AtualizarResultados()
+        {
+            // Atualiza os valores para exibição mesmo sem clicar no botão (opcional)
+            SalarioBruto = _salario.SalarioBruto;
+            DescontoINSS = _salario.DescontoINSS;
+            DescontoIR = _salario.DescontoIR;
+            SalarioLiquido = _salario.SalarioLiquido;
         }
 
         private bool PodeCalcular()
         {
-            return _salario.ValorHora > 0m && _salario.HorasTrabalhadas > 0m;
+            return _salario.HorasSemana > 0m && _salario.ValorHora > 0m;
         }
 
-        // tenta parsear considerando vírgula/ponto de acordo com cultura
         private bool TryParseDecimal(string s, out decimal result)
         {
             result = 0m;
             if (string.IsNullOrWhiteSpace(s))
                 return false;
 
-            // tenta com CurrentCulture e InvariantCulture (aceita 1,23 e 1.23)
             if (decimal.TryParse(s, NumberStyles.Number, CultureInfo.CurrentCulture, out result))
                 return true;
             if (decimal.TryParse(s, NumberStyles.Number, CultureInfo.InvariantCulture, out result))
                 return true;
 
-            // remover espaços e tentar novamente
             var cleaned = s.Trim();
             return decimal.TryParse(cleaned, NumberStyles.Number, CultureInfo.CurrentCulture, out result)
                 || decimal.TryParse(cleaned, NumberStyles.Number, CultureInfo.InvariantCulture, out result);

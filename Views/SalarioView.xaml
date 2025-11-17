@@ -14,28 +14,36 @@
             <Label Text="Calculadora de Salário" FontSize="Large" FontAttributes="Bold" Margin="0,0,0,10"/>
 
             <HorizontalStackLayout Spacing="10" Margin="0,0,0,10">
-                <Label Text="Valor Hora:" VerticalOptions="Center" WidthRequest="130"/>
-                <Entry Placeholder="0.00"
+                <Label Text="Horas Semanais:" VerticalOptions="Center" WidthRequest="130"/>
+                <Entry Placeholder="Ex: 40"
                        Keyboard="Numeric"
                        WidthRequest="140"
-                       Text="{Binding ValorHoraString, Mode=TwoWay}" />
+                       Text="{Binding HorasSemanaString, Mode=TwoWay}" />
             </HorizontalStackLayout>
 
             <HorizontalStackLayout Spacing="10" Margin="0,0,0,10">
-                <Label Text="Horas Trabalhadas:" VerticalOptions="Center" WidthRequest="130"/>
-                <Entry Placeholder="0"
+                <Label Text="Valor Hora:" VerticalOptions="Center" WidthRequest="130"/>
+                <Entry Placeholder="Ex: 15.50"
                        Keyboard="Numeric"
                        WidthRequest="140"
-                       Text="{Binding HorasTrabalhadasString, Mode=TwoWay}" />
+                       Text="{Binding ValorHoraString, Mode=TwoWay}" />
             </HorizontalStackLayout>
 
             <Button Text="Calcular" HorizontalOptions="Start"
                     Command="{Binding CalcularSalarioCommand}"
                     WidthRequest="150" Margin="0,10,0,10"/>
 
-            <Label Margin="0,10,0,0"
-                   FontAttributes="Bold" FontSize="Medium"
-                   Text="{Binding SalarioCalculado, StringFormat='Salário: {0:C}'}" />
+            <Label Text="{Binding SalarioBruto, StringFormat='Salário Bruto: {0:C}'}"
+                   FontAttributes="Bold" FontSize="Medium" />
+
+            <Label Text="{Binding DescontoINSS, StringFormat='Desconto INSS: {0:C}'}"
+                   FontAttributes="Bold" FontSize="Medium" />
+
+            <Label Text="{Binding DescontoIR, StringFormat='Desconto IR: {0:C}'}"
+                   FontAttributes="Bold" FontSize="Medium" />
+
+            <Label Text="{Binding SalarioLiquido, StringFormat='Salário Líquido: {0:C}'}"
+                   FontAttributes="Bold" FontSize="Medium" Margin="0,10,0,0" />
         </StackLayout>
     </ScrollView>
 </ContentPage>
